@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B1F3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FixLive">
+<meta name="description" content="Connect with verified home repair experts via live video">
+<title>FixLive</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy2: #132845;
+    --navy3: #1D3A5F;
+    --orange: #FF6B2C;
+    --orange2: #FF8A57;
+    --white: #FFFFFF;
+    --gray1: #F4F6FA;
+    --gray2: #E8EDF5;
+    --gray3: #B0BCCE;
+    --gray4: #6B7A92;
+    --green: #22C97A;
+    --yellow: #FFB800;
+    --red: #FF4040;
+    --text: #0B1F3A;
+    --muted: #6B7A92;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-full: 999px;
+    --font: 'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--navy); }
+  body { font-family: var(--font); }
+
+  #app {
+    width: 100%;
+    height: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--navy);
+    padding: calc(var(--safe-top) + 8px) 20px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 50;
+  }
+  .status-bar .time { color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600; }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons i { color: rgba(255,255,255,0.8); font-size: 14px; }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    animation: slideIn 0.25s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(70px + var(--safe-bottom));
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--gray2);
+    padding: 8px 0 calc(8px + var(--safe-bottom));
+    display: flex;
+    justify-content: space-around;
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; padding: 6px 12px; border-radius: 12px;
+    transition: all 0.15s;
+  }
+  .nav-item i { font-size: 22px; color: var(--gray3); transition: color 0.15s; }
+  .nav-item span { font-size: 9px; font-weight: 600; color: var(--gray3); text-transform: uppercase; letter-spacing: 0.4px; }
+  .nav-item.active i { color: var(--orange); }
+  .nav-item.active span { color: var(--orange); }
+
+  /* TYPOGRAPHY */
+  .display { font-family: 'Syne', sans-serif; }
+
+  /* NAV HEADER */
+  .nav-header { padding: 16px 20px 14px; flex-shrink: 0; }
+  .nav-header.dark { background: var(--navy); }
+  .nav-header .greeting { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  .nav-header .page-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); }
+  .nav-header.dark .greeting { color: rgba(255,255,255,0.55); }
+  .nav-header.dark .page-title { color: white; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    margin: 0 16px 16px;
+    background: var(--gray1);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--gray2);
+  }
+  .search-bar i { color: var(--muted); font-size: 18px; flex-shrink: 0; }
+  .search-bar input {
+    border: none; background: transparent; font-family: var(--font);
+    font-size: 15px; color: var(--text); outline: none; flex: 1;
+  }
+  .search-bar input::placeholder { color: var(--gray3); }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text); margin: 0 16px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-label a { font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--orange); cursor: pointer; }
+
+  /* EMERGENCY CARD */
+  .emergency-card {
+    margin: 0 16px 18px;
+    background: linear-gradient(135deg, #C0392B 0%, #FF6B2C 100%);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer;
+    active-transform: scale(0.98);
+    transition: transform 0.1s;
+  }
+  .emergency-card:active { transform: scale(0.98); }
+  .emerg-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .emerg-icon i { font-size: 24px; color: white; }
+  .emerg-text h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: white; }
+  .emerg-text p { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+  /* CATEGORY CHIPS */
+  .cats-row { display: flex; gap: 10px; padding: 0 16px 18px; overflow-x: auto; }
+  .cats-row::-webkit-scrollbar { display: none; }
+  .cat-chip { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
+  .cat-icon {
+    width: 58px; height: 58px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .cat-icon i { font-size: 24px; transition: color 0.15s; }
+  .cat-chip span { font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .cat-chip.active .cat-icon { background: var(--orange) !important; }
+  .cat-chip.active .cat-icon i { color: white !important; }
+  .cat-chip.active span { color: var(--orange); }
+
+  /* EXPERT CARD */
+  .expert-card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--gray2); padding: 14px;
+    margin: 0 16px 12px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .expert-card:active { transform: scale(0.98); border-color: var(--orange); }
+
+  /* AVATAR */
+  .avatar-wrap { position: relative; flex-shrink: 0; }
+  .avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+  }
+  .online-dot {
+    position: absolute; bottom: 1px; right: 1px;
+    width: 13px; height: 13px;
+    background: var(--green); border-radius: 50%;
+    border: 2.5px solid white;
+  }
+
+  /* EXPERT INFO */
+  .expert-info { flex: 1; min-width: 0; }
+  .expert-name { font-weight: 600; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+  .expert-role { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .expert-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .star-row { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--yellow); font-weight: 600; }
+  .star-row span { color: var(--muted); font-weight: 400; }
+  .badge { border-radius: var(--radius-full); padding: 3px 9px; font-size: 11px; font-weight: 600; }
+  .badge-price { background: rgba(255,107,44,0.1); color: var(--orange); }
+  .badge-online { background: rgba(34,201,122,0.12); color: #0D9E5C; }
+  .badge-away { background: var(--gray1); color: var(--muted); }
+
+  /* BUTTONS */
+  .btn-call {
+    background: var(--orange); color: white; border: none;
+    border-radius: 10px; padding: 9px 13px;
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .btn-call:active { transform: scale(0.95); }
+  .btn-call i { font-size: 15px; }
+  .btn-book {
+    background: var(--gray1); color: var(--text); border: 1px solid var(--gray2);
+    border-radius: 10px; padding: 9px 13px;
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .btn-book:active { transform: scale(0.95); }
+  .btn-primary {
+    background: var(--orange); color: white; border: none;
+    border-radius: var(--radius); padding: 16px;
+    font-family: var(--font); font-size: 16px; font-weight: 600;
+    width: calc(100% - 32px); margin: 0 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: all 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-back {
+    background: transparent; border: none; color: rgba(255,255,255,0.8);
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    padding: 4px 0; margin-bottom: 12px;
+  }
+  .btn-back-dark {
+    background: transparent; border: none; color: var(--text);
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    padding: 4px 0; margin-bottom: 12px;
+  }
+
+  /* AI TIP */
+  .ai-tip {
+    margin: 0 16px 18px;
+    background: var(--gray1); border-radius: var(--radius);
+    padding: 14px; border-left: 3px solid var(--orange);
+  }
+  .ai-tip .tip-label { font-size: 12px; color: var(--orange); font-weight: 600; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+  .ai-tip p { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* PROFILE SCREEN */
+  .profile-hero { background: var(--navy); padding: 16px 20px 20px; flex-shrink: 0; }
+  .profile-avatar-lg {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--navy3); border: 3px solid var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    color: var(--orange); flex-shrink: 0;
+  }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: white; }
+  .stat-lbl { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+
+  /* TAGS */
+  .tag { display: inline-flex; align-items: center; gap: 4px; background: var(--gray1); border-radius: var(--radius-full); padding: 4px 11px; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .tag.available { background: rgba(34,201,122,0.12); color: #0D9E5C; }
+
+  /* CERT BADGES */
+  .cert-badge { background: var(--gray1); border-radius: var(--radius-full); padding: 5px 12px; font-size: 11px; font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 5px; }
+  .cert-badge i { color: var(--orange); font-size: 14px; }
+
+  /* REVIEWS */
+  .review-card { margin: 0 16px 10px; border: 1px solid var(--gray2); border-radius: var(--radius); padding: 13px; }
+  .review-author { font-size: 13px; font-weight: 600; color: var(--text); }
+  .review-text { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+
+  /* VIDEO CALL SCREEN */
+  .call-screen { background: var(--navy); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .call-video-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .call-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, #1D3A5F 0%, #0B1F3A 70%); }
+  .call-avatar-large {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: var(--navy3); border: 4px solid var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800;
+    color: var(--orange); position: relative; z-index: 2;
+  }
+  .call-self-preview {
+    position: absolute; top: 16px; right: 16px;
+    width: 85px; height: 115px;
+    background: var(--navy3); border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.2);
+    z-index: 10; display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .call-self-preview i { font-size: 30px; color: rgba(255,255,255,0.35); }
+  .call-info { position: absolute; top: 16px; left: 16px; z-index: 10; }
+  .call-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: white; }
+  .call-role { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+  .call-timer { font-size: 15px; color: var(--green); font-weight: 700; margin-top: 6px; letter-spacing: 0.5px; }
+  .call-timer.pulse { animation: callpulse 1.5s infinite; }
+  @keyframes callpulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+  .call-billing {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,107,44,0.18); border: 1px solid rgba(255,107,44,0.4);
+    border-radius: var(--radius-full); padding: 6px 16px;
+    font-size: 12px; color: var(--orange); font-weight: 700;
+    white-space: nowrap; z-index: 10;
+  }
+  .call-chat-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px; background: rgba(11,31,58,0.95);
+    flex-shrink: 0;
+  }
+  .chat-input-wrap {
+    flex: 1; background: rgba(255,255,255,0.1);
+    border-radius: var(--radius-full); padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chat-input-wrap input {
+    background: transparent; border: none; outline: none;
+    color: white; font-family: var(--font); font-size: 13px; flex: 1;
+  }
+  .chat-input-wrap input::placeholder { color: rgba(255,255,255,0.4); }
+  .call-controls {
+    padding: 16px 20px calc(16px + var(--safe-bottom));
+    display: flex; justify-content: space-around; align-items: center;
+    background: rgba(11,31,58,0.98); flex-shrink: 0;
+  }
+  .ctrl-btn {
+    width: 56px; height: 56px; border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .ctrl-btn:active { transform: scale(0.92); }
+  .ctrl-btn i { font-size: 22px; }
+  .ctrl-btn.secondary { background: rgba(255,255,255,0.15); }
+  .ctrl-btn.secondary i { color: white; }
+  .ctrl-btn.secondary.muted { background: rgba(255,255,255,0.08); }
+  .ctrl-btn.secondary.muted i { color: rgba(255,255,255,0.45); }
+  .ctrl-btn.end { background: var(--red); }
+  .ctrl-btn.end i { color: white; }
+  .ctrl-btn.photo-btn { background: var(--orange); }
+  .ctrl-btn.photo-btn i { color: white; }
+
+  /* BOOKING SCREEN */
+  .booking-header { background: var(--navy); padding: 16px 20px 22px; flex-shrink: 0; }
+  .booking-header h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: white; margin-bottom: 3px; }
+  .booking-header p { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .booking-card { margin: 0 16px 12px; background: var(--white); border: 1px solid var(--gray2); border-radius: var(--radius); padding: 14px; }
+  .booking-card h3 { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-day-label { font-size: 9px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+  .cal-day { font-size: 13px; padding: 7px 2px; border-radius: 8px; cursor: pointer; color: var(--text); transition: all 0.15s; }
+  .cal-day:active { background: var(--gray2); }
+  .cal-day.selected { background: var(--orange); color: white; font-weight: 700; }
+  .cal-day.today { font-weight: 700; color: var(--orange); }
+  .cal-day.disabled { color: var(--gray3); cursor: not-allowed; }
+  .time-slots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .time-slot { border: 1.5px solid var(--gray2); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.15s; }
+  .time-slot:active { transform: scale(0.96); }
+  .time-slot.selected { background: var(--orange); border-color: var(--orange); color: white; font-weight: 700; }
+  .time-slot.unavailable { background: var(--gray1); color: var(--gray3); cursor: not-allowed; border-color: var(--gray2); }
+  .pay-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--gray1); font-size: 13px; }
+  .pay-row:last-child { border-bottom: none; font-weight: 700; color: var(--text); font-size: 14px; }
+  .pay-row span:first-child { color: var(--muted); }
+
+  /* DASHBOARD SCREEN */
+  .dash-header { background: var(--navy); padding: 16px 20px 20px; flex-shrink: 0; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 12px; }
+  .metric-card { border-radius: var(--radius); padding: 16px; }
+  .metric-card.dark { background: var(--navy); }
+  .metric-card.light { background: var(--gray1); }
+  .metric-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+  .metric-label.d { color: rgba(255,255,255,0.45); }
+  .metric-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+  .metric-value.d { color: white; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+  .metric-sub.up { color: var(--green); }
+  .session-list-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--gray1); }
+  .s-icon { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,107,44,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .s-icon i { font-size: 18px; color: var(--orange); }
+  .s-info { flex: 1; }
+  .s-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .s-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .s-amount { font-weight: 700; font-size: 14px; color: var(--green); }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
+  .toggle-label { font-size: 14px; font-weight: 600; color: white; }
+  .toggle-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .toggle-switch { width: 48px; height: 26px; border-radius: var(--radius-full); position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+  .toggle-switch.on { background: var(--green); }
+  .toggle-switch.off { background: rgba(255,255,255,0.2); }
+  .toggle-knob { position: absolute; top: 3px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: left 0.2s; }
+  .toggle-switch.on .toggle-knob { left: 25px; }
+  .toggle-switch.off .toggle-knob { left: 3px; }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed; inset: 0; background: var(--navy);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 9999; transition: opacity 0.5s;
+  }
+  #splash .logo-icon { width: 80px; height: 80px; background: var(--orange); border-radius: 24px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  #splash .logo-icon i { font-size: 44px; color: white; }
+  #splash h1 { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: white; }
+  #splash p { font-size: 14px; color: rgba(255,255,255,0.55); margin-top: 8px; }
+  #splash .splash-loader { width: 48px; height: 3px; background: rgba(255,255,255,0.15); border-radius: 3px; margin-top: 40px; overflow: hidden; }
+  #splash .splash-bar { height: 100%; background: var(--orange); border-radius: 3px; animation: load 1.8s ease forwards; }
+  @keyframes load { from{width:0}to{width:100%} }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: calc(80px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: white; padding: 10px 20px; border-radius: var(--radius-full);
+    font-size: 13px; font-weight: 600; z-index: 500; white-space: nowrap;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+    pointer-events: none;
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  @keyframes toastOut { from{opacity:1}to{opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo-icon"><i class="ti ti-tool"></i></div>
+  <h1>FixLive</h1>
+  <p>Expert home help, live on video</p>
+  <div class="splash-loader"><div class="splash-bar"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="time" id="clock">9:41</span>
+    <div class="status-icons">
+      <i class="ti ti-wifi"></i>
+      <i class="ti ti-signal-4g"></i>
+      <i class="ti ti-battery-3"></i>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       HOME SCREEN
+  ═══════════════════════════════════════ -->
+  <div class="screen active" id="screen-home">
+    <div class="nav-header dark">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <p class="greeting">Good morning, James 👋</p>
+          <h1 class="page-title">Find an Expert</h1>
+        </div>
+        <div onclick="showToast('No new notifications')" style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;">
+          <i class="ti ti-bell" style="color:white;font-size:20px;"></i>
+          <div style="position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--orange);border-radius:50%;border:1.5px solid var(--navy);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding-top:16px;">
+      <div class="search-bar">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search plumbers, electricians…" id="searchInput">
+        <i class="ti ti-adjustments-horizontal" style="color:var(--orange);font-size:18px;cursor:pointer;" onclick="showToast('Filters coming soon')"></i>
+      </div>
+
+      <div class="emergency-card" onclick="go('screen-call')">
+        <div class="emerg-icon"><i class="ti ti-alert-triangle"></i></div>
+        <div class="emerg-text">
+          <h3>Emergency Help</h3>
+          <p>Connect instantly — under 30 seconds</p>
+        </div>
+        <i class="ti ti-chevron-right" style="color:rgba(255,255,255,0.6);font-size:22px;margin-left:auto;"></i>
+      </div>
+
+      <div class="section-label">Browse Categories</div>
+      <div class="cats-row">
+        <div class="cat-chip active" data-cat="Plumbing">
+          <div class="cat-icon" style="background:#E6F1FB;"><i class="ti ti-droplet" style="color:#185FA5;"></i></div>
+          <span>Plumbing</span>
+        </div>
+        <div class="cat-chip" data-cat="Electric">
+          <div class="cat-icon" style="background:#FAEEDA;"><i class="ti ti-bolt" style="color:#854F0B;"></i></div>
+          <span>Electric</span>
+        </div>
+        <div class="cat-chip" data-cat="Carpentry">
+          <div class="cat-icon" style="background:#EAF3DE;"><i class="ti ti-tools" style="color:#3B6D11;"></i></div>
+          <span>Carpentry</span>
+        </div>
+        <div class="cat-chip" data-cat="HVAC">
+          <div class="cat-icon" style="background:#FAECE7;"><i class="ti ti-wind" style="color:#993C1D;"></i></div>
+          <span>HVAC</span>
+        </div>
+        <div class="cat-chip" data-cat="Appliance">
+          <div class="cat-icon" style="background:#FBEAF0;"><i class="ti ti-washing-machine" style="color:#993556;"></i></div>
+          <span>Appliance</span>
+        </div>
+        <div class="cat-chip" data-cat="Painting">
+          <div class="cat-icon" style="background:#EEEDFE;"><i class="ti ti-brush" style="color:#534AB7;"></i></div>
+          <span>Painting</span>
+        </div>
+      </div>
+
+      <div class="section-label">Top Experts Online <a onclick="showToast('All experts view coming soon')">See all</a></div>
+
+      <div class="expert-card" onclick="go('screen-profile')">
+        <div class="avatar-wrap">
+          <div class="avatar" style="background:#E6F1FB;color:#185FA5;">MK</div>
+          <div class="online-dot"></div>
+        </div>
+        <div class="expert-info">
+          <p class="expert-name">Marcus Klein</p>
+          <p class="expert-role">Master Plumber · 12 yrs exp</p>
+          <div class="expert-meta">
+            <div class="star-row"><i class="ti ti-star-filled" style="font-size:12px;"></i> 4.9 <span>(214)</span></div>
+            <span class="badge badge-price">R120/min</span>
+            <span class="badge badge-online">Online</span>
+          </div>
+        </div>
+        <button class="btn-call" onclick="event.stopPropagation();go('screen-call')"><i class="ti ti-video"></i> Call</button>
+      </div>
+
+      <div class="expert-card" onclick="go('screen-profile')">
+        <div class="avatar-wrap">
+          <div class="avatar" style="background:#FAEEDA;color:#854F0B;">SJ</div>
+          <div class="online-dot"></div>
+        </div>
+        <div class="expert-info">
+          <p class="expert-name">Sara Jansen</p>
+          <p class="expert-role">Licensed Electrician · 8 yrs exp</p>
+          <div class="expert-meta">
+            <div class="star-row"><i class="ti ti-star-filled" style="font-size:12px;"></i> 4.8 <span>(186)</span></div>
+            <span class="badge badge-price">R95/min</span>
+            <span class="badge badge-online">Online</span>
+          </div>
+        </div>
+        <button class="btn-call" onclick="event.stopPropagation();go('screen-call')"><i class="ti ti-video"></i> Call</button>
+      </div>
+
+      <div class="expert-card" onclick="go('screen-profile')">
+        <div class="avatar-wrap">
+          <div class="avatar" style="background:#EAF3DE;color:#3B6D11;">TP</div>
+        </div>
+        <div class="expert-info">
+          <p class="expert-name">Thabo Petersen</p>
+          <p class="expert-role">Carpenter & Joiner · 15 yrs</p>
+          <div class="expert-meta">
+            <div class="star-row"><i class="ti ti-star-filled" style="font-size:12px;"></i> 4.7 <span>(302)</span></div>
+            <span class="badge badge-price">R80/min</span>
+            <span class="badge badge-away">Away</span>
+          </div>
+        </div>
+        <button class="btn-book" onclick="event.stopPropagation();go('screen-booking')"><i class="ti ti-calendar"></i> Book</button>
+      </div>
+
+      <div class="expert-card" onclick="go('screen-profile')">
+        <div class="avatar-wrap">
+          <div class="avatar" style="background:#FBEAF0;color:#993556;">AN</div>
+          <div class="online-dot"></div>
+        </div>
+        <div class="expert-info">
+          <p class="expert-name">Ayo Nkosi</p>
+          <p class="expert-role">HVAC Technician · 6 yrs</p>
+          <div class="expert-meta">
+            <div class="star-row"><i class="ti ti-star-filled" style="font-size:12px;"></i> 4.6 <span>(98)</span></div>
+            <span class="badge badge-price">R110/min</span>
+            <span class="badge badge-online">Online</span>
+          </div>
+        </div>
+        <button class="btn-call" onclick="event.stopPropagation();go('screen-call')"><i class="ti ti-video"></i> Call</button>
+      </div>
+
+      <div class="section-label" style="margin-top:6px;">AI Tip of the Day</div>
+      <div class="ai-tip">
+        <p class="tip-label"><i class="ti ti-robot"></i> FixLive AI</p>
+        <p>Before calling a plumber, turn off your main water valve to prevent flooding. Take a clear photo of the problem area first — it saves you 5+ minutes of call time.</p>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="go('screen-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item" onclick="go('screen-booking')"><i class="ti ti-calendar"></i><span>Book</span></div>
+      <div class="nav-item" onclick="go('screen-call')"><i class="ti ti-video"></i><span>Call</span></div>
+      <div class="nav-item" onclick="go('screen-profile')"><i class="ti ti-user-circle"></i><span>Experts</span></div>
+      <div class="nav-item" onclick="go('screen-dashboard')"><i class="ti ti-chart-bar"></i><span>Earnings</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       EXPERT PROFILE SCREEN
+  ═══════════════════════════════════════ -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-hero">
+      <button class="btn-back" onclick="go('screen-home')"><i class="ti ti-arrow-left"></i> Back</button>
+      <div style="display:flex;align-items:flex-end;gap:16px;">
+        <div class="profile-avatar-lg">MK</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+            <h2 style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:white;">Marcus Klein</h2>
+            <span class="tag available" style="font-size:10px;padding:2px 8px;"><i class="ti ti-circle-filled" style="font-size:7px;"></i> Online</span>
+          </div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.55);">Master Plumber · Cape Town, ZA</p>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <p style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--orange);">R120</p>
+          <p style="font-size:10px;color:rgba(255,255,255,0.5);">per minute</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);">
+        <div><p class="stat-num">4.9</p><p class="stat-lbl">Rating</p></div>
+        <div><p class="stat-num">214</p><p class="stat-lbl">Sessions</p></div>
+        <div><p class="stat-num">12yrs</p><p class="stat-lbl">Experience</p></div>
+        <div><p class="stat-num">98%</p><p class="stat-lbl">Resolved</p></div>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding-top:14px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 16px;margin-bottom:14px;">
+        <div class="cert-badge"><i class="ti ti-shield-check"></i> Verified Pro</div>
+        <div class="cert-badge"><i class="ti ti-certificate"></i> Master Plumber</div>
+        <div class="cert-badge"><i class="ti ti-award"></i> Top Rated</div>
+      </div>
+
+      <div style="padding:0 16px;margin-bottom:14px;">
+        <p style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:7px;">About</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.65;">12 years solving complex plumbing issues across Cape Town. Specialising in burst pipes, geyser installations, and drain blockages. I guide you step-by-step so you can handle it safely yourself and save on call-out fees.</p>
+      </div>
+
+      <div style="padding:0 16px;margin-bottom:16px;">
+        <p style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">Skills</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <span class="tag">Burst Pipes</span><span class="tag">Geysers</span><span class="tag">Drains</span>
+          <span class="tag">Taps & Toilets</span><span class="tag">Gas Lines</span><span class="tag">Leak Detection</span>
+        </div>
+      </div>
+
+      <div style="padding:0 16px;margin-bottom:10px;">
+        <p style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;">Reviews</p>
+      </div>
+
+      <div class="review-card">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">
+          <div style="width:30px;height:30px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0;">JD</div>
+          <div style="flex:1;">
+            <p class="review-author">Jane D.</p>
+            <div class="star-row" style="font-size:11px;">
+              <i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">2 days ago</span>
+        </div>
+        <p class="review-text">Fixed my burst pipe in under 20 minutes over video — saved me R2,000 in call-out fees. Marcus is absolutely brilliant!</p>
+      </div>
+
+      <div class="review-card">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">
+          <div style="width:30px;height:30px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0;">AR</div>
+          <div style="flex:1;">
+            <p class="review-author">Arjun R.</p>
+            <div class="star-row" style="font-size:11px;">
+              <i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star"></i>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">5 days ago</span>
+        </div>
+        <p class="review-text">Very knowledgeable. Helped me install a new tap myself. Great patience walking me through each step on camera.</p>
+      </div>
+
+      <div class="review-card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">
+          <div style="width:30px;height:30px;border-radius:50%;background:#3B6D11;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0;">LM</div>
+          <div style="flex:1;">
+            <p class="review-author">Lucy M.</p>
+            <div class="star-row" style="font-size:11px;">
+              <i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">1 week ago</span>
+        </div>
+        <p class="review-text">Drain was completely blocked. Marcus diagnosed it within 2 minutes of seeing the camera. Fixed in 15 mins total. 10/10.</p>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px calc(12px + var(--safe-bottom));border-top:1px solid var(--gray2);display:flex;gap:10px;flex-shrink:0;background:white;">
+      <button class="btn-call" style="flex:1;justify-content:center;padding:14px;border-radius:var(--radius);font-size:15px;" onclick="go('screen-call')"><i class="ti ti-video"></i> Call Now</button>
+      <button class="btn-book" style="flex:1;justify-content:center;padding:14px;border-radius:var(--radius);font-size:15px;" onclick="go('screen-booking')"><i class="ti ti-calendar"></i> Schedule</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       VIDEO CALL SCREEN
+  ═══════════════════════════════════════ -->
+  <div class="screen" id="screen-call">
+    <div class="call-screen">
+      <div class="call-video-area">
+        <div class="call-bg"></div>
+        <div style="position:relative;z-index:2;text-align:center;">
+          <div class="call-avatar-large">MK</div>
+          <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:12px;">Expert camera connecting…</p>
+        </div>
+        <div class="call-info">
+          <p class="call-name">Marcus Klein</p>
+          <p class="call-role">Master Plumber</p>
+          <p class="call-timer pulse" id="callTimer">00:00</p>
+        </div>
+        <div class="call-self-preview"><i class="ti ti-user"></i></div>
+        <div class="call-billing" id="callBilling">R120/min · R0.00 billed · Escrow</div>
+      </div>
+      <div class="call-chat-bar">
+        <div class="chat-input-wrap">
+          <input type="text" placeholder="Type a message…">
+          <i class="ti ti-photo" style="color:rgba(255,255,255,0.4);font-size:17px;cursor:pointer;" onclick="showToast('Photo upload: tap to share your problem')"></i>
+          <i class="ti ti-send" style="color:var(--orange);font-size:17px;cursor:pointer;" onclick="showToast('Message sent!')"></i>
+        </div>
+      </div>
+      <div class="call-controls">
+        <button class="ctrl-btn secondary" id="muteBtn" onclick="toggleMute()" title="Mute"><i class="ti ti-microphone"></i></button>
+        <button class="ctrl-btn secondary" onclick="showToast('Camera flipped')" title="Flip camera"><i class="ti ti-camera-rotate"></i></button>
+        <button class="ctrl-btn end" onclick="endCall()" title="End call"><i class="ti ti-phone-off"></i></button>
+        <button class="ctrl-btn secondary" onclick="showToast('Flashlight toggled')" title="Flashlight"><i class="ti ti-flashlight"></i></button>
+        <button class="ctrl-btn photo-btn" onclick="showToast('📸 Photo shared with Marcus')" title="Upload photo"><i class="ti ti-upload"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       BOOKING SCREEN
+  ═══════════════════════════════════════ -->
+  <div class="screen" id="screen-booking">
+    <div class="booking-header">
+      <button class="btn-back" onclick="go('screen-home')"><i class="ti ti-arrow-left"></i> Back</button>
+      <h2>Schedule a Session</h2>
+      <p>Book time with Marcus Klein</p>
+    </div>
+
+    <div class="scroll-area" style="padding-top:16px;">
+      <div class="booking-card">
+        <h3>Select Date — May 2026</h3>
+        <div class="cal-grid">
+          <div class="cal-day-label">Su</div><div class="cal-day-label">Mo</div><div class="cal-day-label">Tu</div><div class="cal-day-label">We</div><div class="cal-day-label">Th</div><div class="cal-day-label">Fr</div><div class="cal-day-label">Sa</div>
+          <div></div><div></div><div></div><div></div><div class="cal-day disabled">1</div><div class="cal-day disabled">2</div><div class="cal-day disabled">3</div>
+          <div class="cal-day disabled">4</div><div class="cal-day disabled">5</div><div class="cal-day disabled">6</div><div class="cal-day disabled">7</div><div class="cal-day disabled">8</div><div class="cal-day disabled">9</div><div class="cal-day disabled">10</div>
+          <div class="cal-day disabled">11</div><div class="cal-day disabled">12</div><div class="cal-day disabled">13</div><div class="cal-day disabled">14</div><div class="cal-day disabled">15</div><div class="cal-day today" onclick="selectDay(this)">16</div><div class="cal-day" onclick="selectDay(this)">17</div>
+          <div class="cal-day" onclick="selectDay(this)">18</div><div class="cal-day" onclick="selectDay(this)">19</div><div class="cal-day" onclick="selectDay(this)">20</div><div class="cal-day selected" onclick="selectDay(this)">21</div><div class="cal-day" onclick="selectDay(this)">22</div><div class="cal-day" onclick="selectDay(this)">23</div><div class="cal-day" onclick="selectDay(this)">24</div>
+          <div class="cal-day" onclick="selectDay(this)">25</div><div class="cal-day" onclick="selectDay(this)">26</div><div class="cal-day" onclick="selectDay(this)">27</div><div class="cal-day" onclick="selectDay(this)">28</div><div class="cal-day" onclick="selectDay(this)">29</div><div class="cal-day" onclick="selectDay(this)">30</div><div class="cal-day" onclick="selectDay(this)">31</div>
+        </div>
+      </div>
+
+      <div class="booking-card">
+        <h3>Available Time Slots</h3>
+        <div class="time-slots">
+          <div class="time-slot" onclick="selectSlot(this)">08:00</div>
+          <div class="time-slot selected" onclick="selectSlot(this)">09:30</div>
+          <div class="time-slot" onclick="selectSlot(this)">11:00</div>
+          <div class="time-slot unavailable">12:30</div>
+          <div class="time-slot" onclick="selectSlot(this)">14:00</div>
+          <div class="time-slot" onclick="selectSlot(this)">15:30</div>
+          <div class="time-slot unavailable">17:00</div>
+          <div class="time-slot" onclick="selectSlot(this)">18:30</div>
+        </div>
+      </div>
+
+      <div class="booking-card">
+        <h3>Session Duration</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="durationBtns">
+          <div class="time-slot" onclick="setDuration(this,15,'R1,800')">15 min</div>
+          <div class="time-slot selected" onclick="setDuration(this,30,'R3,600')">30 min</div>
+          <div class="time-slot" onclick="setDuration(this,45,'R5,400')">45 min</div>
+          <div class="time-slot" onclick="setDuration(this,60,'R7,200')">60 min</div>
+        </div>
+      </div>
+
+      <div class="booking-card">
+        <h3>Cost Breakdown</h3>
+        <div class="pay-row"><span>Rate</span><span>R120/min</span></div>
+        <div class="pay-row"><span>Duration</span><span id="durDisplay">30 min</span></div>
+        <div class="pay-row"><span>Subtotal</span><span id="subtotalDisplay">R3,600</span></div>
+        <div class="pay-row"><span>Platform fee (5%)</span><span id="feeDisplay">R180</span></div>
+        <div class="pay-row"><span>Total held in escrow</span><span id="totalDisplay">R3,780</span></div>
+      </div>
+
+      <div class="booking-card">
+        <h3>Payment Method</h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:38px;height:26px;background:var(--navy);border-radius:5px;display:flex;align-items:center;justify-content:center;">
+            <i class="ti ti-credit-card" style="color:white;font-size:14px;"></i>
+          </div>
+          <p style="font-size:14px;color:var(--text);">•••• •••• •••• 4242</p>
+          <p style="margin-left:auto;font-size:13px;color:var(--orange);cursor:pointer;" onclick="showToast('Card management coming soon')">Change</p>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="confirmBooking()"><i class="ti ti-lock"></i> Confirm & Hold Payment</button>
+      <div style="height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       EXPERT DASHBOARD SCREEN
+  ═══════════════════════════════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <button class="btn-back" onclick="go('screen-home')"><i class="ti ti-arrow-left"></i> Home</button>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="profile-avatar-lg" style="width:50px;height:50px;font-size:18px;">MK</div>
+        <div style="flex:1;">
+          <p style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:white;">Marcus Klein</p>
+          <p style="font-size:12px;color:rgba(255,255,255,0.5);">Expert Dashboard</p>
+        </div>
+        <div>
+          <div class="toggle-switch on" id="availToggle" onclick="toggleAvail()">
+            <div class="toggle-knob"></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <p id="availLabel" style="font-size:12px;color:var(--green);font-weight:600;"><i class="ti ti-circle-filled" style="font-size:8px;"></i> You are online and accepting calls</p>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding-top:14px;">
+      <div class="metric-grid">
+        <div class="metric-card dark">
+          <p class="metric-label d">This Month</p>
+          <p class="metric-value d">R24,180</p>
+          <p class="metric-sub up"><i class="ti ti-trending-up"></i> +18% vs last month</p>
+        </div>
+        <div class="metric-card light">
+          <p class="metric-label">Pending</p>
+          <p class="metric-value">R6,240</p>
+          <p class="metric-sub">Releases in 18 hrs</p>
+        </div>
+        <div class="metric-card light">
+          <p class="metric-label">Sessions</p>
+          <p class="metric-value">38</p>
+          <p class="metric-sub up">This month</p>
+        </div>
+        <div class="metric-card light">
+          <p class="metric-label">Rating</p>
+          <p class="metric-value" style="display:flex;align-items:baseline;gap:4px;">4.9<span style="font-size:16px;color:var(--yellow);font-weight:700;">★</span></p>
+          <p class="metric-sub">214 reviews</p>
+        </div>
+      </div>
+
+      <div style="padding:0 16px;margin-bottom:6px;">
+        <div style="background:rgba(255,107,44,0.08);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;border:1px solid rgba(255,107,44,0.2);">
+          <div style="width:42px;height:42px;background:rgba(255,107,44,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="ti ti-calendar-event" style="color:var(--orange);font-size:22px;"></i>
+          </div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;color:var(--text);">James W. — Scheduled</p>
+            <p style="font-size:12px;color:var(--muted);margin-top:2px;">Sat 17 May · 09:30 AM · 30 min</p>
+          </div>
+          <span class="badge badge-price">R120/min</span>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px;">Recent Sessions</div>
+
+      <div class="session-list-item">
+        <div class="s-icon"><i class="ti ti-droplet"></i></div>
+        <div class="s-info"><p class="s-name">Jane D. — Burst Pipe</p><p class="s-time">Today, 10:22 AM · 18 min</p></div>
+        <p class="s-amount">+R2,160</p>
+      </div>
+      <div class="session-list-item">
+        <div class="s-icon"><i class="ti ti-tools"></i></div>
+        <div class="s-info"><p class="s-name">Arjun R. — Tap Install</p><p class="s-time">Yesterday · 3:15 PM · 24 min</p></div>
+        <p class="s-amount">+R2,880</p>
+      </div>
+      <div class="session-list-item">
+        <div class="s-icon"><i class="ti ti-droplet"></i></div>
+        <div class="s-info"><p class="s-name">Chris M. — Geyser Check</p><p class="s-time">Mon 14 May · 11 min</p></div>
+        <p class="s-amount">+R1,320</p>
+      </div>
+      <div class="session-list-item">
+        <div class="s-icon"><i class="ti ti-tools"></i></div>
+        <div class="s-info"><p class="s-name">Lucy F. — Drain Blockage</p><p class="s-time">Mon 14 May · 31 min</p></div>
+        <p class="s-amount">+R3,720</p>
+      </div>
+      <div class="session-list-item">
+        <div class="s-icon"><i class="ti ti-wind"></i></div>
+        <div class="s-info"><p class="s-name">Sam K. — Pipe Inspection</p><p class="s-time">Sun 13 May · 9 min</p></div>
+        <p class="s-amount">+R1,080</p>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="go('screen-home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="nav-item" onclick="go('screen-booking')"><i class="ti ti-calendar"></i><span>Book</span></div>
+      <div class="nav-item" onclick="go('screen-call')"><i class="ti ti-video"></i><span>Call</span></div>
+      <div class="nav-item" onclick="go('screen-profile')"><i class="ti ti-user-circle"></i><span>Experts</span></div>
+      <div class="nav-item active" onclick="go('screen-dashboard')"><i class="ti ti-chart-bar"></i><span>Earnings</span></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  document.getElementById('clock').textContent = h + ':' + String(m).padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ── NAVIGATION ──
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id === 'screen-call') startCall();
+  if(id !== 'screen-call') stopCall();
+}
+
+// ── CATEGORY CHIPS ──
+document.querySelectorAll('.cat-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    showToast(this.dataset.cat + ' experts shown');
+  });
+});
+
+// ── TOAST ──
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if(existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ── CALL TIMER ──
+let callInterval = null;
+let callSecs = 0;
+let muted = false;
+let callRunning = false;
+
+function startCall() {
+  if(callRunning) return;
+  callRunning = true;
+  callSecs = 0;
+  clearInterval(callInterval);
+  callInterval = setInterval(() => {
+    callSecs++;
+    const m = String(Math.floor(callSecs/60)).padStart(2,'0');
+    const s = String(callSecs%60).padStart(2,'0');
+    document.getElementById('callTimer').textContent = m + ':' + s;
+    const cost = ((callSecs / 60) * 120).toFixed(2);
+    document.getElementById('callBilling').textContent = 'R120/min · R' + cost + ' billed · Escrow';
+  }, 1000);
+}
+
+function stopCall() {
+  callRunning = false;
+  clearInterval(callInterval);
+}
+
+function endCall() {
+  const cost = ((callSecs / 60) * 120).toFixed(2);
+  stopCall();
+  showToast('Call ended · R' + cost + ' held in escrow');
+  setTimeout(() => go('screen-home'), 400);
+}
+
+function toggleMute() {
+  muted = !muted;
+  const btn = document.getElementById('muteBtn');
+  btn.querySelector('i').className = muted ? 'ti ti-microphone-off' : 'ti ti-microphone';
+  btn.classList.toggle('muted', muted);
+  showToast(muted ? 'Microphone muted' : 'Microphone on');
+}
+
+// ── BOOKING ──
+function selectDay(el) {
+  document.querySelectorAll('.cal-day:not(.disabled)').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectSlot(el) {
+  document.querySelectorAll('.time-slot:not(.unavailable)').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+let selectedDuration = 30;
+let selectedSubtotal = 3600;
+
+function setDuration(el, mins, price) {
+  document.querySelectorAll('#durationBtns .time-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDuration = mins;
+  const sub = mins * 120;
+  const fee = Math.round(sub * 0.05);
+  const total = sub + fee;
+  document.getElementById('durDisplay').textContent = mins + ' min';
+  document.getElementById('subtotalDisplay').textContent = 'R' + sub.toLocaleString();
+  document.getElementById('feeDisplay').textContent = 'R' + fee.toLocaleString();
+  document.getElementById('totalDisplay').textContent = 'R' + total.toLocaleString();
+}
+
+function confirmBooking() {
+  const total = (selectedDuration * 120 * 1.05).toLocaleString(undefined,{maximumFractionDigits:0});
+  showToast('✅ Booked! R' + total + ' held in escrow');
+  setTimeout(() => go('screen-home'), 600);
+}
+
+// ── AVAILABILITY TOGGLE ──
+let isOnline = true;
+function toggleAvail() {
+  isOnline = !isOnline;
+  const tog = document.getElementById('availToggle');
+  const lbl = document.getElementById('availLabel');
+  if(isOnline) {
+    tog.classList.remove('off'); tog.classList.add('on');
+    lbl.style.color = 'var(--green)';
+    lbl.innerHTML = '<i class="ti ti-circle-filled" style="font-size:8px;"></i> You are online and accepting calls';
+  } else {
+    tog.classList.remove('on'); tog.classList.add('off');
+    lbl.style.color = 'rgba(255,255,255,0.4)';
+    lbl.innerHTML = '<i class="ti ti-circle" style="font-size:8px;"></i> You are offline — no calls will come in';
+  }
+}
+
+// ── SEARCH ──
+document.getElementById('searchInput').addEventListener('input', function() {
+  if(this.value.length > 2) showToast('Searching for "' + this.value + '"…');
+});
+
+// ── SPLASH ──
+setTimeout(() => {
+  const splash = document.getElementById('splash');
+  splash.style.opacity = '0';
+  setTimeout(() => splash.remove(), 500);
+}, 2000);
+
+// ── SERVICE WORKER ──
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
